@@ -48,13 +48,29 @@ public class AdminController {
 
     @PostMapping("/applications/{id}/approve")
     public ResponseEntity<Worker> approve(@PathVariable Long id){
-        WorkerApplication app = appSvc.find(id).orElseThrow();
-        // create worker
-        Worker w = new Worker();
-        w.setName(app.getName()); w.setPhone(app.getPhone()); w.setServices(app.getServices()); w.setArea(app.getArea());
-        Worker created = workerSvc.create(w);
-        app.setStatus("approved"); appSvc.create(app);
-        return ResponseEntity.ok(created);
+        try {
+            System.out.println("Admin: Approving worker application ID: " + id);
+            WorkerApplication app = appSvc.find(id).orElseThrow();
+            
+            // Create worker with password from application
+            Worker created = workerSvc.createFromApplication(
+                app.getName(), 
+                app.getPhone(), 
+                app.getPassword(), 
+                app.getServices(), 
+                app.getArea()
+            );
+            
+            app.setStatus("approved"); 
+            appSvc.create(app);
+            
+            System.out.println("Admin: Worker approved and created: " + created.getName());
+            return ResponseEntity.ok(created);
+        } catch (Exception e) {
+            System.err.println("Admin: Failed to approve application: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
     @PostMapping("/applications/{id}/reject")

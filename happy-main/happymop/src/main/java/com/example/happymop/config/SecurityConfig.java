@@ -14,7 +14,7 @@ public class SecurityConfig {
         http
             .csrf().disable() // API is called from same-origin JS; if you enable csrf, adapt client to send token
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/users/**", "/api/bookings/**", "/api/workers/**", "/api/admin/applications/**", "/api/services/**", "/api/images/**", "/**/*.html", "/", "/index.html", "/static/**", "/**").permitAll()
+                .requestMatchers("/api/users/**", "/api/bookings/**", "/api/workers/**", "/api/admin/applications/**", "/api/services/**", "/api/images/**", "/api/feedbacks/**", "/api/worker-dashboard/**", "/api/notifications/**", "/**/*.html", "/", "/index.html", "/static/**", "/**").permitAll()
                 .anyRequest().permitAll()
             )
             .httpBasic(Customizer.withDefaults());

@@ -3,9 +3,13 @@ package com.example.happymop.config;
 import com.example.happymop.entity.Image;
 import com.example.happymop.model.ServiceItem;
 import com.example.happymop.model.User;
+import com.example.happymop.model.Worker;
+import com.example.happymop.model.Booking;
 import com.example.happymop.repository.ImageRepository;
 import com.example.happymop.repository.ServiceRepository;
 import com.example.happymop.repository.UserRepository;
+import com.example.happymop.repository.WorkerRepository;
+import com.example.happymop.repository.BookingRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -17,11 +21,17 @@ public class DataInitializer implements CommandLineRunner {
     private final ServiceRepository serviceRepository;
     private final UserRepository userRepository;
     private final ImageRepository imageRepository;
+    private final WorkerRepository workerRepository;
+    private final BookingRepository bookingRepository;
     
-    public DataInitializer(ServiceRepository serviceRepository, UserRepository userRepository, ImageRepository imageRepository) {
+    public DataInitializer(ServiceRepository serviceRepository, UserRepository userRepository, 
+                          ImageRepository imageRepository, WorkerRepository workerRepository,
+                          BookingRepository bookingRepository) {
         this.serviceRepository = serviceRepository;
         this.userRepository = userRepository;
         this.imageRepository = imageRepository;
+        this.workerRepository = workerRepository;
+        this.bookingRepository = bookingRepository;
     }
     
     @Override
@@ -39,6 +49,16 @@ public class DataInitializer implements CommandLineRunner {
         // Initialize sample images if none exist
         if (imageRepository.count() == 0) {
             initializeImages();
+        }
+        
+        // Initialize sample workers if none exist
+        if (workerRepository.count() == 0) {
+            initializeWorkers();
+        }
+        
+        // Initialize sample bookings if none exist
+        if (bookingRepository.count() == 0) {
+            initializeBookings();
         }
     }
     
@@ -131,5 +151,67 @@ public class DataInitializer implements CommandLineRunner {
         // Create a minimal JPEG header for a 1x1 pixel image (placeholder)
         String base64Data = "/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA==";
         return name + "|" + base64Data + "|" + category + "|" + description;
+    }
+    
+    private void initializeWorkers() {
+        Worker[] workers = {
+            createWorker("Rajesh Kumar", "9876543220", "rajesh123", "home_cleaning,deep_cleaning", "Mumbai Central"),
+            createWorker("Priya Singh", "9876543221", "priya123", "office_cleaning,window_cleaning", "Delhi NCR"),
+            createWorker("Amit Sharma", "9876543222", "amit123", "carpet_cleaning,kitchen_clean", "Bangalore"),
+            createWorker("Sunita Devi", "9876543223", "sunita123", "bathroom_clean,laundry", "Chennai"),
+            createWorker("Vikash Yadav", "9876543224", "vikash123", "construction_cleanup,move_cleaning", "Pune")
+        };
+        
+        for (Worker worker : workers) {
+            workerRepository.save(worker);
+        }
+        
+        System.out.println("Initialized " + workers.length + " sample workers in the database");
+    }
+    
+    private void initializeBookings() {
+        Booking[] bookings = {
+            createBooking("1", "Home Cleaning", "1", 1200, "123 Main Street, Mumbai", "2024-01-15", "10:00", "John Doe", "9876543210", "Rajesh Kumar", "assigned"),
+            createBooking("2", "Deep Cleaning", "2", 2500, "456 Park Avenue, Delhi", "2024-01-16", "14:00", "Jane Smith", "9876543211", "Rajesh Kumar", "reached"),
+            createBooking("3", "Office Cleaning", "3", 1800, "789 Garden Road, Bangalore", "2024-01-17", "09:00", "Raj Patel", "9876543212", "Rajesh Kumar", "in-progress"),
+            createBooking("4", "Kitchen Deep Clean", "6", 1500, "321 Lake View, Chennai", "2024-01-18", "11:00", "Priya Sharma", "9876543213", "Rajesh Kumar", "completed")
+        };
+        
+        for (Booking booking : bookings) {
+            bookingRepository.save(booking);
+        }
+        
+        System.out.println("Initialized " + bookings.length + " sample bookings in the database");
+    }
+    
+    private Worker createWorker(String name, String phone, String password, String services, String area) {
+        Worker worker = new Worker();
+        worker.setName(name);
+        worker.setPhone(phone);
+        worker.setPassword(password);
+        worker.setServices(services);
+        worker.setArea(area);
+        worker.setAssignedCount(2);
+        worker.setCompletedCount(1);
+        return worker;
+    }
+    
+    private Booking createBooking(String serviceId, String serviceName, String serviceIds, int amount, 
+                                 String location, String date, String time, String userName, String userPhone, 
+                                 String workerAssigned, String status) {
+        Booking booking = new Booking();
+        booking.setServiceId(serviceId);
+        booking.setServiceName(serviceName);
+        booking.setServiceIds(serviceIds);
+        booking.setAmount(amount);
+        booking.setLocation(location);
+        booking.setDate(date);
+        booking.setTime(time);
+        booking.setUserName(userName);
+        booking.setUserPhone(userPhone);
+        booking.setWorkerAssigned(workerAssigned);
+        booking.setStatus(status);
+        booking.setPaidWith("online");
+        return booking;
     }
 }

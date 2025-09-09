@@ -10,6 +10,7 @@ public class Worker {
     private Long id;
     private String name;
     private String phone;
+    private String password;
     private String services; // comma-separated service ids/names
     private String area;
     private int assignedCount;
@@ -26,6 +27,8 @@ public class Worker {
     public void setName(String name) { this.name = name; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
     public String getServices() { return services; }
     public void setServices(String services) { this.services = services; }
     public String getArea() { return area; }
